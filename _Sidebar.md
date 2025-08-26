@@ -1,6 +1,6 @@
 - [Home](Home)
 - [Getting Started](Getting-Started)
-- [Use NuGet](Use-NuGet-Package)
+- [Use NuGet Package](Use-NuGet-Package)
 - [Use Docker Image](Use-Docker-Image)
 - [Use Helm Chart](Use-Helm-Chart)
 - [Acknowledgements](Acknowledgements)
