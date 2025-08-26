@@ -1,5 +1,3 @@
-# Acknowledgements
-
 This project is made possible thanks to the following open-source tools and libraries:
 
 - [Azure Cosmos DB .NET SDK v3](https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/sdk-dotnet-v3) – Change feed processor is heart and soul of this project.
