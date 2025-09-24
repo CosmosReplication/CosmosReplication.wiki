@@ -67,7 +67,7 @@ The following table lists the configurable parameters of the CosmosReplication c
 | `ingress.enabled` | Enable ingress. | `false` |
 | `ingress.className` | Ingress class name. | `""` |
 | `ingress.annotations` | Ingress annotations. | `{}` |
-| `ingress.hosts` | Ingress hosts. | `[{"host": "chart-example.local", "paths": [{"path": "/", "pathType": "ImplementationSpecific"}]}]` |
+| `ingress.hosts` | Ingress hosts. | `[]` |
 | `ingress.tls` | Ingress TLS configuration. | `[]` |
 | `livenessProbe` | Liveness probe configuration. | `{"httpGet": {"path": "/healthz/live", "port": "http"}}` |
 | `readinessProbe` | Readiness probe configuration. | `{"httpGet": {"path": "/healthz/ready", "port": "http"}, "timeoutSeconds": 5}` |
@@ -86,7 +86,7 @@ The following table lists the configurable parameters of the CosmosReplication c
 | `estimator.ingress.enabled` | Enable ingress for the estimator. | `false` |
 | `estimator.ingress.className` | Ingress class name for the estimator. | `""` |
 | `estimator.ingress.annotations` | Ingress annotations for the estimator. | `{}` |
-| `estimator.ingress.hosts` | Ingress hosts for the estimator. | `[{"host": "chart-example.local", "paths": [{"path": "/", "pathType": "ImplementationSpecific"}]}]` |
+| `estimator.ingress.hosts` | Ingress hosts for the estimator. | `[]` |
 | `estimator.ingress.tls` | Ingress TLS configuration for the estimator. | `[]` |
 | `estimator.livenessProbe` | Liveness probe configuration for the estimator. | `{"httpGet": {"path": "/healthz/live", "port": "http"}}` |
 | `estimator.readinessProbe` | Readiness probe configuration for the estimator. | `{"httpGet": {"path": "/healthz/ready", "port": "http"}}` |
