@@ -6,6 +6,8 @@ Use this method if:
 - You need maximum flexibility and control over configuration.
 - You prefer managing dependencies through NuGet.
 
+## Setup Replication
+
 1. Create a new host application
 
     ```bash
@@ -43,17 +45,6 @@ Use this method if:
             "LeaseContainer": "leasecontainer",
             "BatchSize": 10,
             "MaxItemCount": 50
-          },
-          {
-            "SourceAccount": "cosmos-vgoyal",
-            "SourceDatabase": "sourcedb",
-            "SourceContainer": "families1",
-            "DestinationAccount": "cosmos-vgoyal",
-            "DestinationDatabase": "targetdb",
-            "DestinationContainer": "families1",
-            "LeaseAccount": "cosmos-vgoyal",
-            "LeaseDatabase": "leasedb",
-            "LeaseContainer": "leasecontainer"
           }
         ]
       }
@@ -67,35 +58,66 @@ Use this method if:
 
     var builder = WebApplication.CreateBuilder(args);
 
-    // Add and start replication service by providing configuration section name.
-    builder.Services.AddCosmosReplication("ReplicationConfiguration");
+    // Add and start replication service by providing configuration section name. Optionally health check tags
+    builder.Services.AddCosmosReplication("ReplicationConfiguration", ["startup", "ready"]);
 
     var app = builder.Build();
     app.Run();
     ```
 
-    To estimate pending changes. Metric with name `cosmosreplication.estimated_pending_changes` is published under meter `CosmosReplication` with following tags
+Health check is registered with tags `startup`, `ready` and `cosmosreplication`. Health check returns healthy if, all container replications are initialized and started.
 
-    - SourceAccount
-    - SourceDatabase
-    - SourceContainer
-    - TargetAccount
-    - TargetDatabase
-    - TargetContainer
-    - LeaseAccount
-    - LeaseDatabase
-    - LeaseContainer
+## Setup Estimation
 
-    It is recommended setup replication estimator service in a different app/host then replication service.
+It is recommended setup replication estimator service in a different app/host then replication service.
 
-      ```csharp
-      using CosmosReplication;
+```csharp
+  using CosmosReplication;
 
-      var builder = WebApplication.CreateBuilder(args);
+  var builder = WebApplication.CreateBuilder(args);
 
-      // Add and start replication estimator service by providing configuration section name.
-      builder.Services.AddCosmosReplicationEstimator("ReplicationConfiguration");
+  // Add and start replication estimator service by providing configuration section name.
+  builder.Services.AddCosmosReplicationEstimator("ReplicationConfiguration", ["startup", "ready"]);
+  builder.Services.AddHostedService<Worker>();
 
-      var app = builder.Build();
-      app.Run();
-      ```
+  var app = builder.Build();
+  app.Run();
+```
+
+Worker.cs
+
+```csharp
+  public sealed class Worker : IHostedService
+  {        
+    private readonly IReplicationEstimatorService_replicationEstimatorService;
+        
+    public Worker(IReplicationEstimatorService replicationEstimatorService)
+    {            
+      _replicationEstimatorService = replicationEstimatorService ?? throw new ArgumentNullException(nameof(replicationEstimatorService));           
+    }
+
+    public async Task StartAsync(CancellationToken cancellationToken)
+    {            
+      await _replicationEstimatorService.StartAsync(cancellationToken);
+    }
+
+    public async Task StopAsync(CancellationToken cancellationToken)
+    {
+      await _replicationEstimatorService.StopAsync();
+    }        
+  }
+```
+
+To estimate pending changes. Metric with name `cosmosreplication.estimated_pending_changes` is published under meter `CosmosReplication` with following tags
+
+- SourceAccount
+- SourceDatabase
+- SourceContainer
+- TargetAccount
+- TargetDatabase
+- TargetContainer
+- LeaseAccount
+- LeaseDatabase
+- LeaseContainer
+
+Health check is registered with tags `startup`, `ready` and `cosmosreplication`. Health check returns healthy if, all container replication estimators are initialized and started.
